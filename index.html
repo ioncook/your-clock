@@ -1,22 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Your Clock — How Long Have You Been Alive?</title>
-  <meta name="description" content="Enter your birthday and see exactly how long you've been alive — down to the second, live." />
+  <meta name="description"
+    content="Enter your birthday and see exactly how long you've been alive — down to the second, live." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap"
+    rel="stylesheet" />
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     :root {
       --bg: #090b10;
       --surface: #0e1117;
       --card: #131720;
-      --border: rgba(255,255,255,0.07);
-      --border-glow: rgba(139,92,246,0.35);
+      --border: rgba(255, 255, 255, 0.07);
+      --border-glow: rgba(139, 92, 246, 0.35);
       --accent: #8b5cf6;
       --accent2: #06b6d4;
       --accent3: #f472b6;
@@ -46,9 +56,9 @@
       position: fixed;
       inset: 0;
       background:
-        radial-gradient(ellipse 60% 40% at 20% 20%, rgba(139,92,246,0.12) 0%, transparent 70%),
-        radial-gradient(ellipse 50% 40% at 80% 80%, rgba(6,182,212,0.10) 0%, transparent 70%),
-        radial-gradient(ellipse 40% 30% at 60% 10%, rgba(244,114,182,0.07) 0%, transparent 60%);
+        radial-gradient(ellipse 60% 40% at 20% 20%, rgba(139, 92, 246, 0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 80% 80%, rgba(6, 182, 212, 0.10) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 30% at 60% 10%, rgba(244, 114, 182, 0.07) 0%, transparent 60%);
       pointer-events: none;
       z-index: 0;
     }
@@ -97,7 +107,7 @@
       flex-direction: column;
       align-items: center;
       gap: 1.25rem;
-      box-shadow: 0 0 0 1px rgba(139,92,246,0.08), 0 24px 48px rgba(0,0,0,0.4);
+      box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.08), 0 24px 48px rgba(0, 0, 0, 0.4);
       transition: border-color 0.3s;
     }
 
@@ -121,24 +131,41 @@
       justify-content: center;
     }
 
-    input[type="date"] {
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .input-sublabel {
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    input[type="date"],
+    input[type="time"] {
       font-family: var(--mono);
       font-size: 1.1rem;
       font-weight: 400;
       color: var(--text);
-      background: rgba(255,255,255,0.04);
+      background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 0.65rem 1.1rem;
+      height: 48px;
+      /* Consistent height */
       outline: none;
       transition: border-color 0.25s, box-shadow 0.25s;
       cursor: pointer;
       color-scheme: dark;
     }
 
-    input[type="date"]:focus {
+    input[type="date"]:focus,
+    input[type="time"]:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(139,92,246,0.18);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
     }
 
     .btn {
@@ -150,14 +177,24 @@
       background: linear-gradient(135deg, var(--accent) 0%, #7c3aed 100%);
       border: none;
       border-radius: 12px;
-      padding: 0.65rem 1.6rem;
+      padding: 0 1.6rem;
+      height: 48px;
+      /* Consistent height */
       cursor: pointer;
       transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
-      box-shadow: 0 4px 20px rgba(139,92,246,0.35);
+      box-shadow: 0 4px 20px rgba(139, 92, 246, 0.35);
+      align-self: flex-end;
+      /* Align with input bottom */
     }
 
-    .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(139,92,246,0.50); }
-    .btn:active { transform: translateY(0); }
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 28px rgba(139, 92, 246, 0.50);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
 
     /* ── Result section ── */
     .result-section {
@@ -169,8 +206,15 @@
     }
 
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(18px); }
-      to   { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     /* Full breakdown row */
@@ -179,7 +223,8 @@
       border: 1px solid var(--border-glow);
       border-radius: 20px;
       padding: 1.8rem 2rem;
-      box-shadow: 0 0 40px rgba(139,92,246,0.08), 0 24px 48px rgba(0,0,0,0.4);
+      box-shadow: 0 0 40px rgba(139, 92, 246, 0.08), 0 24px 48px rgba(0, 0, 0, 0.4);
+      transition: transform 0.2s;
     }
 
     .breakdown-label {
@@ -210,6 +255,69 @@
       margin-right: 0.35rem;
     }
 
+    /* Milestone Card */
+    .milestone-card {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(6, 182, 212, 0.1));
+      border: 1px dashed var(--accent);
+      border-radius: 20px;
+      padding: 1.5rem;
+      text-align: center;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    .milestone-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent2);
+      margin-bottom: 0.5rem;
+    }
+
+    .milestone-val {
+      font-family: var(--mono);
+      font-size: 1.4rem;
+      color: #fff;
+      margin-bottom: 0.5rem;
+    }
+
+    .milestone-countdown {
+      font-size: 0.9rem;
+      color: var(--subtle);
+      margin-bottom: 1.2rem;
+    }
+
+    .cal-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent2);
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .cal-link:hover {
+      background: rgba(6, 182, 212, 0.1);
+      border-color: var(--accent2);
+      transform: translateY(-1px);
+    }
+
     /* Decimal rows */
     .decimal-grid {
       display: grid;
@@ -226,12 +334,18 @@
       flex-direction: column;
       gap: 0.25rem;
       transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+      cursor: pointer;
     }
 
     .decimal-pill:hover {
       border-color: var(--border-glow);
       transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .decimal-pill.active {
+      border-color: var(--accent);
+      background: rgba(139, 92, 246, 0.05);
     }
 
     .pill-label {
@@ -258,13 +372,33 @@
     }
 
     /* Accent colors for pills */
-    .decimal-pill:nth-child(1) .pill-value { color: #c4b5fd; }
-    .decimal-pill:nth-child(2) .pill-value { color: #67e8f9; }
-    .decimal-pill:nth-child(3) .pill-value { color: #86efac; }
-    .decimal-pill:nth-child(4) .pill-value { color: #fcd34d; }
-    .decimal-pill:nth-child(5) .pill-value { color: #f9a8d4; }
-    .decimal-pill:nth-child(6) .pill-value { color: #fb923c; }
-    .decimal-pill:nth-child(7) .pill-value { color: #a5f3fc; }
+    .decimal-pill:nth-child(1) .pill-value {
+      color: #c4b5fd;
+    }
+
+    .decimal-pill:nth-child(2) .pill-value {
+      color: #67e8f9;
+    }
+
+    .decimal-pill:nth-child(3) .pill-value {
+      color: #86efac;
+    }
+
+    .decimal-pill:nth-child(4) .pill-value {
+      color: #fcd34d;
+    }
+
+    .decimal-pill:nth-child(5) .pill-value {
+      color: #f9a8d4;
+    }
+
+    .decimal-pill:nth-child(6) .pill-value {
+      color: #fb923c;
+    }
+
+    .decimal-pill:nth-child(7) .pill-value {
+      color: #a5f3fc;
+    }
 
     /* Heartbeat pulse on the seconds value */
     .pulse {
@@ -273,8 +407,15 @@
     }
 
     @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50%       { opacity: 0.45; }
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.45;
+      }
     }
 
     /* Footer */
@@ -287,175 +428,303 @@
     }
 
     /* Hidden */
-    .hidden { display: none !important; }
+    .hidden {
+      display: none !important;
+    }
 
     /* Responsive */
     @media (max-width: 520px) {
-      .input-card { padding: 1.5rem 1.25rem; }
-      .breakdown-card { padding: 1.4rem 1.25rem; }
-      .decimal-grid { grid-template-columns: repeat(2, 1fr); }
+      .input-card {
+        padding: 1.5rem 1.25rem;
+      }
+
+      .breakdown-card {
+        padding: 1.4rem 1.25rem;
+      }
+
+      .decimal-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
   </style>
 </head>
+
 <body>
 
-<div class="wrapper">
+  <div class="wrapper">
 
-  <header class="header">
-    <h1>⏱ Your Clock</h1>
-    <p>How long have you been alive? Find out — to the second.</p>
-  </header>
+    <header class="header">
+      <h1>⏱ Your Clock</h1>
+      <p>How long have you been alive? Find out — to the second.</p>
+    </header>
 
-  <div class="input-card">
-    <span class="input-label">Enter your birthday</span>
-    <div class="date-input-wrap">
-      <input type="date" id="dob" max="" aria-label="Date of birth" />
-      <button class="btn" id="startBtn" onclick="startClock()">Start the clock</button>
+    <div class="input-card">
+      <span class="input-label">Enter your birthday</span>
+      <div class="date-input-wrap">
+        <div class="input-group">
+          <span class="input-sublabel">Date</span>
+          <input type="date" id="dob" max="" aria-label="Date of birth" />
+        </div>
+        <div class="input-group">
+          <span class="input-sublabel">Time (Optional)</span>
+          <input type="time" id="tob" aria-label="Time of birth" />
+        </div>
+        <button class="btn" id="startBtn" onclick="startClock()">Start the clock</button>
+      </div>
     </div>
+
+    <div class="result-section hidden" id="resultSection">
+
+      <div class="milestone-card" id="milestoneCard">
+        <div class="milestone-title" id="mTitle">Next Milestone</div>
+        <div class="milestone-val" id="mVal">—</div>
+        <div class="milestone-countdown" id="mCount">—</div>
+        <a id="calBtn" href="#" target="_blank" class="cal-link">Save to Google Calendar</a>
+      </div>
+
+      <div class="breakdown-card">
+        <div class="breakdown-label">Time alive</div>
+        <div class="breakdown-text" id="fullBreakdown">—</div>
+      </div>
+
+      <div class="decimal-grid" id="decimalGrid">
+        <div class="decimal-pill" onclick="selectMilestone('years', this)">
+          <span class="pill-label">Years</span>
+          <div class="pill-value" id="dYears">—<span>yrs</span></div>
+        </div>
+        <div class="decimal-pill" onclick="selectMilestone('months', this)">
+          <span class="pill-label">Months</span>
+          <div class="pill-value" id="dMonths">—<span>mo</span></div>
+        </div>
+        <div class="decimal-pill" onclick="selectMilestone('weeks', this)">
+          <span class="pill-label">Weeks</span>
+          <div class="pill-value" id="dWeeks">—<span>wk</span></div>
+        </div>
+        <div class="decimal-pill" onclick="selectMilestone('days', this)">
+          <span class="pill-label">Days</span>
+          <div class="pill-value" id="dDays">—<span>d</span></div>
+        </div>
+        <div class="decimal-pill" onclick="selectMilestone('hours', this)">
+          <span class="pill-label">Hours</span>
+          <div class="pill-value" id="dHours">—<span>hr</span></div>
+        </div>
+        <div class="decimal-pill" onclick="selectMilestone('minutes', this)">
+          <span class="pill-label">Minutes</span>
+          <div class="pill-value" id="dMinutes">—<span>min</span></div>
+        </div>
+        <div class="decimal-pill" onclick="selectMilestone('seconds', this)">
+          <span class="pill-label">Seconds</span>
+          <div class="pill-value" id="dSeconds">—<span>sec</span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <footer>Your Clock &mdash; running entirely in your browser. Click a tile to track a milestone.</footer>
+
   </div>
 
-  <div class="result-section hidden" id="resultSection">
+  <script>
+    // Set max date to today
+    const todayStr = new Date().toISOString().split('T')[0];
+    document.getElementById('dob').setAttribute('max', todayStr);
 
-    <div class="breakdown-card">
-      <div class="breakdown-label">Time alive</div>
-      <div class="breakdown-text" id="fullBreakdown">—</div>
-    </div>
+    let clockInterval = null;
+    let birthDate = null;
+    let activeMilestoneUnit = null;
 
-    <div class="decimal-grid" id="decimalGrid">
-      <div class="decimal-pill">
-        <span class="pill-label">Years</span>
-        <div class="pill-value" id="dYears">—<span>yrs</span></div>
-      </div>
-      <div class="decimal-pill">
-        <span class="pill-label">Months</span>
-        <div class="pill-value" id="dMonths">—<span>mo</span></div>
-      </div>
-      <div class="decimal-pill">
-        <span class="pill-label">Weeks</span>
-        <div class="pill-value" id="dWeeks">—<span>wk</span></div>
-      </div>
-      <div class="decimal-pill">
-        <span class="pill-label">Days</span>
-        <div class="pill-value" id="dDays">—<span>d</span></div>
-      </div>
-      <div class="decimal-pill">
-        <span class="pill-label">Hours</span>
-        <div class="pill-value" id="dHours">—<span>hr</span></div>
-      </div>
-      <div class="decimal-pill">
-        <span class="pill-label">Minutes</span>
-        <div class="pill-value" id="dMinutes">—<span>min</span></div>
-      </div>
-      <div class="decimal-pill">
-        <span class="pill-label">Seconds</span>
-        <div class="pill-value" id="dSeconds">—<span>sec</span></div>
-      </div>
-    </div>
-
-  </div>
-
-  <footer>Your Clock &mdash; running entirely in your browser. No data is sent anywhere.</footer>
-
-</div>
-
-<script>
-  // Set max date to today
-  const todayStr = new Date().toISOString().split('T')[0];
-  document.getElementById('dob').setAttribute('max', todayStr);
-
-  let clockInterval = null;
-  let birthDate = null;
-
-  function startClock() {
-    const val = document.getElementById('dob').value;
-    if (!val) { alert('Please pick your birthday first!'); return; }
-
-    birthDate = new Date(val + 'T00:00:00');
-    const now = new Date();
-    if (birthDate > now) { alert('Birthday can\'t be in the future!'); return; }
-
-    document.getElementById('resultSection').classList.remove('hidden');
-
-    if (clockInterval) clearInterval(clockInterval);
-    tick();
-    clockInterval = setInterval(tick, 1000);
-  }
-
-  function tick() {
-    const now = new Date();
-    const diffMs = now - birthDate;
-
-    // ── Total seconds (integer) ──────────────────────────────────────────
-    const totalSeconds = Math.floor(diffMs / 1000);
-    const totalMinutes = diffMs / 60000;
-    const totalHours   = diffMs / 3600000;
-    const totalDays    = diffMs / 86400000;
-    const totalWeeks   = totalDays / 7;
-    const totalMonths  = totalDays / 30.436875;   // mean Gregorian month
-    const totalYears   = totalDays / 365.2425;    // mean Gregorian year
-
-    // ── Calendar breakdown (accurate) ───────────────────────────────────
-    let yr = now.getFullYear() - birthDate.getFullYear();
-    let mo = now.getMonth()    - birthDate.getMonth();
-    let dy = now.getDate()     - birthDate.getDate();
-
-    if (dy < 0) {
-      mo--;
-      // Days in previous month relative to now
-      const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
-      dy += prevMonth.getDate();
+    // Persistence logic
+    function setCookie(name, value, days = 365) {
+      const d = new Date();
+      d.setTime(d.getTime() + (days * 24 * 60 * 60 * 1000));
+      document.cookie = `${name}=${value};expires=${d.toUTCString()};path=/;SameSite=Strict`;
     }
-    if (mo < 0) { yr--; mo += 12; }
 
-    // Remaining seconds within the current day portion
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const todayMs = now - startOfToday;
-    const hr  = Math.floor(todayMs / 3600000);
-    const mn  = Math.floor((todayMs % 3600000) / 60000);
-    const sc  = Math.floor((todayMs % 60000) / 1000);
+    function getCookie(name) {
+      const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+      return match ? match[2] : null;
+    }
 
-    // ── Full breakdown text ──────────────────────────────────────────────
-    const parts = [
-      [yr,  'year'],
-      [mo,  'month'],
-      [dy,  'day'],
-      [hr,  'hour'],
-      [mn,  'minute'],
-      [sc,  'second'],
-    ];
+    function loadSavedDate() {
+      const savedDob = getCookie('your_clock_dob');
+      const savedTob = getCookie('your_clock_tob');
+      if (savedDob) {
+        document.getElementById('dob').value = savedDob;
+        if (savedTob) document.getElementById('tob').value = savedTob;
+        startClock(true); // silent start
+      }
+    }
 
-    const breakdownHTML = parts.map(([v, name], i) => {
-      const label = v === 1 ? name : name + 's';
-      const isSeconds = i === 5;
-      return `<span class="unit-val"${isSeconds ? ' id="secSpan"' : ''}>${v}</span><span class="unit-name"> ${label}</span>`;
-    }).join(' ');
+    function startClock(isSilent = false) {
+      const dVal = document.getElementById('dob').value;
+      const tVal = document.getElementById('tob').value || "00:00";
+      if (!dVal) { if (!isSilent) alert('Please pick your birthday first!'); return; }
 
-    document.getElementById('fullBreakdown').innerHTML = breakdownHTML;
+      birthDate = new Date(`${dVal}T${tVal}:00`);
+      const now = new Date();
+      if (birthDate > now) { if (!isSilent) alert('Birthday can\'t be in the future!'); return; }
 
-    // ── Decimal pills ────────────────────────────────────────────────────
-    setDecimal('dYears',   totalYears,   'yrs');
-    setDecimal('dMonths',  totalMonths,  'mo');
-    setDecimal('dWeeks',   totalWeeks,   'wk');
-    setDecimal('dDays',    totalDays,    'd');
-    setDecimal('dHours',   totalHours,   'hr');
-    setDecimal('dMinutes', totalMinutes, 'min');
-    setDecimal('dSeconds', totalSeconds, 'sec', true);
-  }
+      // Save to cookies
+      setCookie('your_clock_dob', dVal);
+      setCookie('your_clock_tob', tVal);
 
-  function setDecimal(id, value, unit, isInt = false) {
-    const el = document.getElementById(id);
-    const formatted = isInt
-      ? Number(value).toLocaleString()
-      : formatDecimal(value);
-    el.innerHTML = `${formatted}<span>${unit}</span>`;
-  }
+      document.getElementById('resultSection').classList.remove('hidden');
 
-  function formatDecimal(n) {
-    if (n >= 1e9)  return (n / 1e9).toFixed(3) + 'B';
-    if (n >= 1e6)  return (n / 1e6).toFixed(3) + 'M';
-    if (n >= 1000) return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
-    return n.toFixed(4);
-  }
-</script>
+      if (clockInterval) cancelAnimationFrame(clockInterval);
+      updateLoop();
+    }
+
+    function updateLoop() {
+      tick();
+      clockInterval = requestAnimationFrame(updateLoop);
+    }
+
+    function selectMilestone(unit, el) {
+      activeMilestoneUnit = unit;
+      document.querySelectorAll('.decimal-pill').forEach(p => p.classList.remove('active'));
+      if (el) el.classList.add('active');
+      document.getElementById('milestoneCard').style.display = 'block';
+      tick(); // Update immediately
+    }
+
+    function tick() {
+      const now = new Date();
+      const diffMs = now - birthDate;
+
+      // ── Total values (precise) ──────────────────────────────────────────
+      const totalSeconds = diffMs / 1000;
+      const totalMinutes = diffMs / 60000;
+      const totalHours = diffMs / 3600000;
+      const totalDays = diffMs / 86400000;
+      const totalWeeks = totalDays / 7;
+      const totalMonths = totalDays / 30.436875;   // mean Gregorian month
+      const totalYears = totalDays / 365.2425;    // mean Gregorian year
+
+      // ── Calendar breakdown (accurate) ───────────────────────────────────
+      let yr = now.getFullYear() - birthDate.getFullYear();
+      let mo = now.getMonth() - birthDate.getMonth();
+      let dy = now.getDate() - birthDate.getDate();
+      let hr_rem = now.getHours() - birthDate.getHours();
+      let mn_rem = now.getMinutes() - birthDate.getMinutes();
+      let sc_rem = now.getSeconds() - birthDate.getSeconds();
+
+      if (sc_rem < 0) { mn_rem--; sc_rem += 60; }
+      if (mn_rem < 0) { hr_rem--; mn_rem += 60; }
+      if (hr_rem < 0) { dy--; hr_rem += 24; }
+      if (dy < 0) {
+        mo--;
+        const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+        dy += prevMonth.getDate();
+      }
+      if (mo < 0) { yr--; mo += 12; }
+
+      // ── Full breakdown text ──────────────────────────────────────────────
+      const parts = [
+        [yr, 'year'],
+        [mo, 'month'],
+        [dy, 'day'],
+        [hr_rem, 'hour'],
+        [mn_rem, 'minute'],
+        [sc_rem, 'second'],
+      ];
+
+      const breakdownHTML = parts.map(([v, name]) => {
+        const label = v === 1 ? name : name + 's';
+        return `<span class="unit-val">${v}</span><span class="unit-name"> ${label}</span>`;
+      }).join(' ');
+
+      document.getElementById('fullBreakdown').innerHTML = breakdownHTML;
+
+      // ── Decimal pills ────────────────────────────────────────────────────
+      setDecimal('dYears', totalYears, 'yrs', 2);
+      setDecimal('dMonths', totalMonths, 'mo', 2);
+      setDecimal('dWeeks', totalWeeks, 'wk', 2);
+      setDecimal('dDays', totalDays, 'd', 2);
+      setDecimal('dHours', totalHours, 'hr', 2);
+      setDecimal('dMinutes', totalMinutes, 'min', 2);
+      setDecimal('dSeconds', totalSeconds, 'sec', 2);
+
+      // ── Milestone calculation ────────────────────────────────────────────
+      if (activeMilestoneUnit) {
+        updateMilestone(now, {
+          years: totalYears,
+          months: totalMonths,
+          weeks: totalWeeks,
+          days: totalDays,
+          hours: totalHours,
+          minutes: totalMinutes,
+          seconds: totalSeconds
+        });
+      }
+    }
+
+    function updateMilestone(now, totals) {
+      const unit = activeMilestoneUnit;
+      const val = totals[unit];
+
+      // Determine nextRound based on 0.5 * 10^n steps
+      const logVal = Math.log10(val);
+      const n = Math.floor(logVal);
+      const p10 = Math.pow(10, n);
+      const step = 0.5 * p10;
+      const nextRound = Math.ceil((val + 0.000001) / step) * step;
+
+      // Calculate exact date/time
+      let mDate = new Date(birthDate);
+      if (unit === 'years') {
+        mDate.setFullYear(birthDate.getFullYear() + Math.floor(nextRound));
+        // Handle leap years correctly for decimal fractions (approximate for .5)
+        if (nextRound % 1 !== 0) mDate.setTime(mDate.getTime() + (nextRound % 1) * 365.2425 * 86400000);
+      } else if (unit === 'months') {
+        mDate.setMonth(birthDate.getMonth() + Math.floor(nextRound));
+        if (nextRound % 1 !== 0) mDate.setTime(mDate.getTime() + (nextRound % 1) * 30.436875 * 86400000);
+      } else if (unit === 'weeks') {
+        mDate.setTime(birthDate.getTime() + nextRound * 7 * 86400000);
+      } else if (unit === 'days') {
+        mDate.setTime(birthDate.getTime() + nextRound * 86400000);
+      } else if (unit === 'hours') {
+        mDate.setTime(birthDate.getTime() + nextRound * 3600000);
+      } else if (unit === 'minutes') {
+        mDate.setTime(birthDate.getTime() + nextRound * 60000);
+      } else { // seconds
+        mDate.setTime(birthDate.getTime() + nextRound * 1000);
+      }
+
+      document.getElementById('mTitle').innerText = `Next Milestone: ${nextRound.toLocaleString()} ${unit}`;
+      document.getElementById('mVal').innerText = mDate.toLocaleDateString(undefined, {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+      document.getElementById('mCount').innerText = 'Occurs at ' + mDate.toLocaleTimeString(undefined, {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+
+      // Google Calendar Link
+      const start = mDate.toISOString().replace(/-|:|\.\d\d\d/g, "");
+      const end = new Date(mDate.getTime() + 30 * 60000).toISOString().replace(/-|:|\.\d\d\d/g, "");
+      const title = encodeURIComponent(`Life Milestone: ${nextRound.toLocaleString()} ${unit}`);
+      const details = encodeURIComponent(`Calculated by Your Clock (your-clock.app). Milestone for reaching ${nextRound.toLocaleString()} ${unit} alive.`);
+      const gCalUrl = `https://www.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${start}/${end}&details=${details}`;
+
+      document.getElementById('calBtn').href = gCalUrl;
+    }
+
+    function setDecimal(id, value, unit, decimals) {
+      const el = document.getElementById(id);
+      const formatted = value.toLocaleString(undefined, {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+      el.innerHTML = `${formatted}<span>${unit}</span>`;
+    }
+
+    // Load saved date on startup
+    window.onload = loadSavedDate;
+  </script>
 </body>
+
 </html>
