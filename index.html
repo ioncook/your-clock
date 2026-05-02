@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Clock — How Long Have You Been Alive?</title>
+  <meta name="description" content="Enter your birthday and see exactly how long you've been alive — down to the second, live." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #090b10;
+      --surface: #0e1117;
+      --card: #131720;
+      --border: rgba(255,255,255,0.07);
+      --border-glow: rgba(139,92,246,0.35);
+      --accent: #8b5cf6;
+      --accent2: #06b6d4;
+      --accent3: #f472b6;
+      --text: #f1f5f9;
+      --muted: #64748b;
+      --subtle: #94a3b8;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Inter', sans-serif;
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      overflow-x: hidden;
+    }
+
+    /* Ambient background blobs */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 20%, rgba(139,92,246,0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 80% 80%, rgba(6,182,212,0.10) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 30% at 60% 10%, rgba(244,114,182,0.07) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2.5rem;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #fff 0%, #c4b5fd 50%, #67e8f9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header p {
+      margin-top: 0.5rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 400;
+    }
+
+    /* ── Input card ── */
+    .input-card {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+      box-shadow: 0 0 0 1px rgba(139,92,246,0.08), 0 24px 48px rgba(0,0,0,0.4);
+      transition: border-color 0.3s;
+    }
+
+    .input-card:focus-within {
+      border-color: var(--border-glow);
+    }
+
+    .input-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .date-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    input[type="date"] {
+      font-family: var(--mono);
+      font-size: 1.1rem;
+      font-weight: 400;
+      color: var(--text);
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.65rem 1.1rem;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+      cursor: pointer;
+      color-scheme: dark;
+    }
+
+    input[type="date"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(139,92,246,0.18);
+    }
+
+    .btn {
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent) 0%, #7c3aed 100%);
+      border: none;
+      border-radius: 12px;
+      padding: 0.65rem 1.6rem;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+      box-shadow: 0 4px 20px rgba(139,92,246,0.35);
+    }
+
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(139,92,246,0.50); }
+    .btn:active { transform: translateY(0); }
+
+    /* ── Result section ── */
+    .result-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Full breakdown row */
+    .breakdown-card {
+      background: var(--card);
+      border: 1px solid var(--border-glow);
+      border-radius: 20px;
+      padding: 1.8rem 2rem;
+      box-shadow: 0 0 40px rgba(139,92,246,0.08), 0 24px 48px rgba(0,0,0,0.4);
+    }
+
+    .breakdown-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.85rem;
+    }
+
+    .breakdown-text {
+      font-family: var(--mono);
+      font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+      font-weight: 400;
+      color: var(--text);
+      line-height: 1.6;
+      word-break: break-word;
+    }
+
+    .breakdown-text .unit-val {
+      color: #c4b5fd;
+      font-weight: 500;
+    }
+
+    .breakdown-text .unit-name {
+      color: var(--subtle);
+      margin-right: 0.35rem;
+    }
+
+    /* Decimal rows */
+    .decimal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .decimal-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+
+    .decimal-pill:hover {
+      border-color: var(--border-glow);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+
+    .pill-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .pill-value {
+      font-family: var(--mono);
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .pill-value span {
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: var(--muted);
+      margin-left: 0.2rem;
+    }
+
+    /* Accent colors for pills */
+    .decimal-pill:nth-child(1) .pill-value { color: #c4b5fd; }
+    .decimal-pill:nth-child(2) .pill-value { color: #67e8f9; }
+    .decimal-pill:nth-child(3) .pill-value { color: #86efac; }
+    .decimal-pill:nth-child(4) .pill-value { color: #fcd34d; }
+    .decimal-pill:nth-child(5) .pill-value { color: #f9a8d4; }
+    .decimal-pill:nth-child(6) .pill-value { color: #fb923c; }
+    .decimal-pill:nth-child(7) .pill-value { color: #a5f3fc; }
+
+    /* Heartbeat pulse on the seconds value */
+    .pulse {
+      display: inline-block;
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.45; }
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 1rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-align: center;
+      opacity: 0.6;
+    }
+
+    /* Hidden */
+    .hidden { display: none !important; }
+
+    /* Responsive */
+    @media (max-width: 520px) {
+      .input-card { padding: 1.5rem 1.25rem; }
+      .breakdown-card { padding: 1.4rem 1.25rem; }
+      .decimal-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <header class="header">
+    <h1>⏱ Your Clock</h1>
+    <p>How long have you been alive? Find out — to the second.</p>
+  </header>
+
+  <div class="input-card">
+    <span class="input-label">Enter your birthday</span>
+    <div class="date-input-wrap">
+      <input type="date" id="dob" max="" aria-label="Date of birth" />
+      <button class="btn" id="startBtn" onclick="startClock()">Start the clock</button>
+    </div>
+  </div>
+
+  <div class="result-section hidden" id="resultSection">
+
+    <div class="breakdown-card">
+      <div class="breakdown-label">Time alive</div>
+      <div class="breakdown-text" id="fullBreakdown">—</div>
+    </div>
+
+    <div class="decimal-grid" id="decimalGrid">
+      <div class="decimal-pill">
+        <span class="pill-label">Years</span>
+        <div class="pill-value" id="dYears">—<span>yrs</span></div>
+      </div>
+      <div class="decimal-pill">
+        <span class="pill-label">Months</span>
+        <div class="pill-value" id="dMonths">—<span>mo</span></div>
+      </div>
+      <div class="decimal-pill">
+        <span class="pill-label">Weeks</span>
+        <div class="pill-value" id="dWeeks">—<span>wk</span></div>
+      </div>
+      <div class="decimal-pill">
+        <span class="pill-label">Days</span>
+        <div class="pill-value" id="dDays">—<span>d</span></div>
+      </div>
+      <div class="decimal-pill">
+        <span class="pill-label">Hours</span>
+        <div class="pill-value" id="dHours">—<span>hr</span></div>
+      </div>
+      <div class="decimal-pill">
+        <span class="pill-label">Minutes</span>
+        <div class="pill-value" id="dMinutes">—<span>min</span></div>
+      </div>
+      <div class="decimal-pill">
+        <span class="pill-label">Seconds</span>
+        <div class="pill-value" id="dSeconds">—<span>sec</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>Your Clock &mdash; running entirely in your browser. No data is sent anywhere.</footer>
+
+</div>
+
+<script>
+  // Set max date to today
+  const todayStr = new Date().toISOString().split('T')[0];
+  document.getElementById('dob').setAttribute('max', todayStr);
+
+  let clockInterval = null;
+  let birthDate = null;
+
+  function startClock() {
+    const val = document.getElementById('dob').value;
+    if (!val) { alert('Please pick your birthday first!'); return; }
+
+    birthDate = new Date(val + 'T00:00:00');
+    const now = new Date();
+    if (birthDate > now) { alert('Birthday can\'t be in the future!'); return; }
+
+    document.getElementById('resultSection').classList.remove('hidden');
+
+    if (clockInterval) clearInterval(clockInterval);
+    tick();
+    clockInterval = setInterval(tick, 1000);
+  }
+
+  function tick() {
+    const now = new Date();
+    const diffMs = now - birthDate;
+
+    // ── Total seconds (integer) ──────────────────────────────────────────
+    const totalSeconds = Math.floor(diffMs / 1000);
+    const totalMinutes = diffMs / 60000;
+    const totalHours   = diffMs / 3600000;
+    const totalDays    = diffMs / 86400000;
+    const totalWeeks   = totalDays / 7;
+    const totalMonths  = totalDays / 30.436875;   // mean Gregorian month
+    const totalYears   = totalDays / 365.2425;    // mean Gregorian year
+
+    // ── Calendar breakdown (accurate) ───────────────────────────────────
+    let yr = now.getFullYear() - birthDate.getFullYear();
+    let mo = now.getMonth()    - birthDate.getMonth();
+    let dy = now.getDate()     - birthDate.getDate();
+
+    if (dy < 0) {
+      mo--;
+      // Days in previous month relative to now
+      const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+      dy += prevMonth.getDate();
+    }
+    if (mo < 0) { yr--; mo += 12; }
+
+    // Remaining seconds within the current day portion
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const todayMs = now - startOfToday;
+    const hr  = Math.floor(todayMs / 3600000);
+    const mn  = Math.floor((todayMs % 3600000) / 60000);
+    const sc  = Math.floor((todayMs % 60000) / 1000);
+
+    // ── Full breakdown text ──────────────────────────────────────────────
+    const parts = [
+      [yr,  'year'],
+      [mo,  'month'],
+      [dy,  'day'],
+      [hr,  'hour'],
+      [mn,  'minute'],
+      [sc,  'second'],
+    ];
+
+    const breakdownHTML = parts.map(([v, name], i) => {
+      const label = v === 1 ? name : name + 's';
+      const isSeconds = i === 5;
+      return `<span class="unit-val"${isSeconds ? ' id="secSpan"' : ''}>${v}</span><span class="unit-name"> ${label}</span>`;
+    }).join(' ');
+
+    document.getElementById('fullBreakdown').innerHTML = breakdownHTML;
+
+    // ── Decimal pills ────────────────────────────────────────────────────
+    setDecimal('dYears',   totalYears,   'yrs');
+    setDecimal('dMonths',  totalMonths,  'mo');
+    setDecimal('dWeeks',   totalWeeks,   'wk');
+    setDecimal('dDays',    totalDays,    'd');
+    setDecimal('dHours',   totalHours,   'hr');
+    setDecimal('dMinutes', totalMinutes, 'min');
+    setDecimal('dSeconds', totalSeconds, 'sec', true);
+  }
+
+  function setDecimal(id, value, unit, isInt = false) {
+    const el = document.getElementById(id);
+    const formatted = isInt
+      ? Number(value).toLocaleString()
+      : formatDecimal(value);
+    el.innerHTML = `${formatted}<span>${unit}</span>`;
+  }
+
+  function formatDecimal(n) {
+    if (n >= 1e9)  return (n / 1e9).toFixed(3) + 'B';
+    if (n >= 1e6)  return (n / 1e6).toFixed(3) + 'M';
+    if (n >= 1000) return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+    return n.toFixed(4);
+  }
+</script>
+</body>
+</html>
